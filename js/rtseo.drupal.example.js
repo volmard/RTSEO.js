@@ -3,6 +3,11 @@
  * Example Drupal JavaScript integration for RTSEO.
  *
  * This shows how to initialize the App with locale data from Drupal.
+ *
+ * The 'locale' setting controls which language-specific Researcher is loaded:
+ *   - 'de_DE' -> loads lang-de.js (German researcher)
+ *   - 'fr_FR' -> loads lang-fr.js (French researcher)
+ *   - 'en_US' -> loads lang-en.js (English researcher)
  */
 
 (function (Drupal, drupalSettings) {
@@ -16,19 +21,24 @@
       }
 
       // Import the App (adjust path based on your build setup)
-      import('/modules/custom/rtseo/dist/app.js').then(({ default: App }) => {
+      import('/modules/custom/rtseo/js/app.js').then(({ default: App }) => {
 
-        // Get locale data from Drupal settings
-        // This was set in PHP via hook_page_attachments()
+        // Get settings from Drupal
+        // These are set in PHP via hook_page_attachments()
+        const locale = drupalSettings.rtseo?.locale || 'en_US';
         const localeData = drupalSettings.rtseo?.localeData || null;
+
+        console.log('[Drupal RTSEO] Initializing with locale:', locale);
+        console.log('[Drupal RTSEO] This will load researcher: lang-' + locale.split('_')[0] + '.js');
 
         // Initialize the App
         const app = new App({
-          // Pass locale data from Drupal
-          localeData: localeData,
+          // The locale determines which Researcher chunk is loaded!
+          // e.g., 'de_DE' -> extracts 'de' -> loads lang-de.js
+          locale: locale,
 
-          // Locale code (e.g., 'de_DE', 'en_US')
-          locale: drupalSettings.rtseo?.locale || 'en',
+          // Locale data for translations (from JSON file or Drupal DB)
+          localeData: localeData,
 
           // Target element for rendering results
           targets: {
@@ -50,7 +60,10 @@
           },
         });
 
-        // Initialize the worker
+        // Initialize the worker - this triggers:
+        // 1. Loading the Web Worker (yoast_worker.js)
+        // 2. Sending locale data for translations
+        // 3. Loading the correct language researcher (e.g., lang-de.js)
         app.initWorker();
 
         // Run analysis when content changes (debounced)
@@ -81,4 +94,3 @@
   };
 
 })(Drupal, drupalSettings);
-

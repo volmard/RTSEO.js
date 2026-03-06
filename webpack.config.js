@@ -6,40 +6,40 @@ module.exports = (env) => {
   return [
     {
       entry: {
-        app: {
-          import: ['./lib/index.js'],
-        },
+        app: './lib/index.js',
+        yoast_worker: './lib/yoast_worker.js',
       },
       output: {
         path: path.resolve(__dirname, 'dist'),
-        filename: pathData => {
-          let name = pathData.chunk.name;
-          //name will be undefined for vendors
-          if (name === undefined) {
-            name = pathData.chunk.id;
-            //id is very long by default, I chose to shorten it
-            if (name.includes('modules')) {
-              name = 'vendors';
+        filename: '[name].js',
+        // Use chunk name from webpackChunkName magic comment (e.g., "lang-de")
+        chunkFilename: (pathData) => {
+          const name = pathData.chunk.name || pathData.chunk.id;
+          // Shorten long auto-generated names
+          if (name.includes('node_modules_yoastseo')) {
+            // Extract language code from path
+            const match = name.match(/languages_([a-z_]+)_Researcher/i);
+            if (match) {
+              return `lang-${match[1]}.js`;
             }
           }
-          return `${name}.js`;
+          return '[name].js';
         },
-        chunkFilename: '[name].js',
+        // IMPORTANT: Set this to your Drupal module's JS path
+        // Or use 'auto' and ensure all dist files are in the same folder
+        publicPath: 'auto',
+        clean: true,
       },
       optimization: {
         splitChunks: {
-          chunks: 'all',
-          minChunks: 2,
+          chunks: 'async',
+          minSize: 0,
           cacheGroups: {
-            default: {
-              minChunks: 2,
-              priority: -20,
-              reuseExistingChunk: true,
-            },
             defaultVendors: {
               test: /[\\/]node_modules[\\/]/,
-              priority: -10
-            }
+              priority: -10,
+              reuseExistingChunk: true,
+            },
           },
         },
         moduleIds: 'named',
@@ -63,27 +63,8 @@ module.exports = (env) => {
             use: 'json-loader',
           },
         ],
-        // rules: [
-        // {
-        //   test: /\.json$/,
-        //   use: 'json-loader',
-        //   type: 'javascript/auto', // This line is necessary for Webpack 4 and later
-        // },
-        //   {
-        //     test: /.*\.(js)$/i,
-        //     use: [
-        //       {
-        //         loader: 'file-loader',
-        //         options: {
-        //           name: '/[name].js',
-        //         }
-        //       },
-        //     ]
-        //   }
-        // ]
       },
       plugins: [
-        // fix "process is not defined" error:
         new webpack.ProvidePlugin({
           process: 'process/browser',
         }),

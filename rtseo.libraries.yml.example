@@ -1,0 +1,20 @@
+# RTSEO Library Definition
+#
+# Only app.js and vendors.js are loaded initially.
+# The worker (yoast_worker.js) and language chunks (lang-*.js)
+# are loaded dynamically at runtime via JavaScript.
+#
+# Make sure all files from dist/ are copied to your module's js/ folder:
+#   - js/app.js
+#   - js/vendors.js
+#   - js/yoast_worker.js (loaded by app.js via Web Worker)
+#   - js/lang-*.js (loaded on demand when analysis runs)
+
+rtseo:
+  version: 1.x
+  js:
+    js/vendors.js: { preprocess: false, weight: -10 }
+    js/app.js: { preprocess: false, weight: -5 }
+  dependencies:
+    - core/drupalSettings
+
