@@ -1,0 +1,9 @@
+{
+  "assumptions": {
+    "iterableIsArray": true
+  },
+  "presets": ["@babel/preset-env"],
+  "plugins": ["@babel/plugin-transform-export-namespace-from"],
+  "sourceType": "unambiguous"
+
+}

@@ -1,0 +1,1 @@
+docker run --user $(id -u):$(id -g) --rm -v $PWD:/app -w /app -it node:20 yarn build
